@@ -60,7 +60,15 @@ public enum ErrorCode {
     SUBSCRIBER_EMAIL_EXISTS(8002, "Email already subscribed"),
     SUBSCRIBER_DISABLED(8003, "Subscriber is disabled"),
     SKILL_NOT_FOUND_FOR_SUBSCRIBER(8004, "Skill not found"),
-    SUBSCRIBER_CANNOT_SEND_EMAIL(8005, "Cannot send email to disabled subscriber");
+    SUBSCRIBER_CANNOT_SEND_EMAIL(8005, "Cannot send email to disabled subscriber"),
+
+    // Candidate job preference specific
+    CANDIDATE_JOB_PREFERENCE_ALREADY_EXISTS(9001, "Candidate job preference already exists"),
+    CANDIDATE_JOB_PREFERENCE_NOT_FOUND(9002, "Candidate job preference not found"),
+    CANDIDATE_JOB_PREFERENCE_REQUIRED(9003, "Candidate job preference is required"),
+    CANDIDATE_JOB_PREFERENCE_INVALID_SALARY_RANGE(9004, "Expected salary max must be greater than or equal to salary min"),
+    CANDIDATE_JOB_PREFERENCE_SKILL_NOT_FOUND(9005, "One or more skills were not found"),
+    CANDIDATE_JOB_PREFERENCE_ACCESS_DENIED(9006, "Only candidates can use this feature");
 
     public final int code;
     public final String message;

@@ -3,16 +3,15 @@ package com.example.exception;
 import com.example.domain.dto.response.ErrorResponse;
 import com.example.service.TokenBlacklistService;
 import io.quarkus.security.ForbiddenException;
-import io.smallrye.jwt.auth.principal.JWTParser;
-import io.smallrye.jwt.auth.principal.ParseException;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.NotAuthorizedException;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
-import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jboss.logging.Logger;
 
 @Provider
@@ -44,6 +43,27 @@ public class SecurityExceptionMapper implements ExceptionMapper<RuntimeException
                     .entity(new ErrorResponse(
                             1004,
                             "Forbidden - Access denied",
+                            requestContext.getUriInfo().getPath()
+                    ))
+                    .build();
+        }
+
+        if (ex instanceof NotFoundException) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(new ErrorResponse(
+                            404,
+                            "API endpoint not found",
+                            requestContext.getUriInfo().getPath()
+                    ))
+                    .build();
+        }
+
+        if (ex instanceof WebApplicationException webException) {
+            int status = webException.getResponse().getStatus();
+            return Response.status(status)
+                    .entity(new ErrorResponse(
+                            status,
+                            webException.getMessage(),
                             requestContext.getUriInfo().getPath()
                     ))
                     .build();

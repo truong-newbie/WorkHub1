@@ -4,9 +4,11 @@ import com.example.base.BaseResponse;
 import com.example.domain.dto.request.JobCreateRequest;
 import com.example.domain.dto.request.JobUpdateRequest;
 import com.example.domain.dto.response.JobResponse;
+import com.example.domain.dto.response.RecommendedJobResponse;
 import com.example.pagination.PageRequest;
 import com.example.pagination.PageResponse;
 import com.example.security.SecurityContext;
+import com.example.service.JobRecommendationService;
 import com.example.service.JobService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -27,6 +29,9 @@ public class JobResource {
 
     @Inject
     JobService jobService;
+
+    @Inject
+    JobRecommendationService jobRecommendationService;
 
     @Inject
     SecurityContext securityContext;
@@ -113,6 +118,26 @@ public class JobResource {
 
         JobResponse job = jobService.reopen(id, currentUserId, currentRole, currentCompanyId);
         return Response.ok(BaseResponse.success(job, 200, "/api/v1/jobs/" + id + "/reopen"))
+                .build();
+    }
+
+    @GET
+    @Path("/latest")
+    public Response getLatestJobs(
+            @QueryParam("page") @DefaultValue("1") int page,
+            @QueryParam("size") @DefaultValue("10") int size,
+            @QueryParam("sortBy") @DefaultValue("createdAt") String sortBy,
+            @QueryParam("sortDir") String sortDir,
+            @QueryParam("direction") @DefaultValue("DESC") String direction) {
+
+        PageRequest pageRequest = new PageRequest();
+        pageRequest.setPage(page);
+        pageRequest.setSize(size);
+        pageRequest.setSortBy(sortBy);
+        pageRequest.setDirection(sortDir != null && !sortDir.isBlank() ? sortDir : direction);
+
+        PageResponse<RecommendedJobResponse> response = jobRecommendationService.getLatestJobs(pageRequest);
+        return Response.ok(BaseResponse.success(response, 200, "/api/v1/jobs/latest"))
                 .build();
     }
 

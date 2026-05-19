@@ -46,6 +46,18 @@ public class JobRepository implements PanacheRepository<Job> {
         return find("(endDate IS NULL OR endDate > ?1) AND deleted = false", sort, now).list();
     }
 
+    public List<Job> findOpenJobs(Sort sort, int offset, int limit) {
+        Instant now = Instant.now();
+        return find("(endDate IS NULL OR endDate > ?1) AND deleted = false", sort, now)
+                .range(offset, offset + limit - 1)
+                .list();
+    }
+
+    public long countOpenJobs() {
+        Instant now = Instant.now();
+        return count("(endDate IS NULL OR endDate > ?1) AND deleted = false", now);
+    }
+
     public List<Job> findBySalaryRange(Double minSalary, Double maxSalary, Sort sort) {
         return find("salary >= ?1 AND salary <= ?2 AND deleted = false", sort, minSalary, maxSalary).list();
     }
