@@ -1,6 +1,8 @@
 package com.example.service;
 
+import com.example.constant.CompanyStatus;
 import com.example.constant.ErrorCode;
+import com.example.constant.RoleConstant;
 import com.example.domain.dto.request.JobCreateRequest;
 import com.example.domain.dto.request.JobUpdateRequest;
 import com.example.domain.dto.response.JobResponse;
@@ -57,10 +59,24 @@ public class JobService {
     public JobResponse create(JobCreateRequest request, Long currentUserId) {
         log.info("Creating job: " + request.name);
 
-        // Validate company exists
-        Company company = companyRepository.findActiveById(request.companyId)
+        User recruiter = userRepository.findActiveById(currentUserId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND.code, ErrorCode.USER_NOT_FOUND.message));
+        if (recruiter.role == null || !RoleConstant.ROLE_RECRUITER.name().equals(recruiter.role.name)) {
+            throw new AppException(ErrorCode.JOB_RECRUITER_REQUIRED.code, ErrorCode.JOB_RECRUITER_REQUIRED.message);
+        }
+        if (recruiter.company == null) {
+            throw new AppException(ErrorCode.JOB_RECRUITER_COMPANY_REQUIRED.code,
+                    ErrorCode.JOB_RECRUITER_COMPANY_REQUIRED.message);
+        }
+
+        Company company = companyRepository.findActiveById(recruiter.company.id)
                 .orElseThrow(() -> new AppException(ErrorCode.COMPANY_NOT_FOUND_FOR_JOB.code,
                         ErrorCode.COMPANY_NOT_FOUND_FOR_JOB.message));
+        if (company.status != CompanyStatus.APPROVED || !Boolean.TRUE.equals(company.verified)
+                || !Boolean.TRUE.equals(company.active)) {
+            throw new AppException(ErrorCode.JOB_COMPANY_NOT_APPROVED.code,
+                    ErrorCode.JOB_COMPANY_NOT_APPROVED.message);
+        }
 
         // Validate date range
         if (request.endDate != null && request.startDate != null && request.endDate.isBefore(request.startDate)) {
@@ -79,6 +95,7 @@ public class JobService {
         // Create job
         Job job = jobMapper.toEntity(request);
         job.company = company;
+        job.recruiter = recruiter;
         job.skills = skills;
         job.deleted = false;
         job.createdBy = currentUserId;

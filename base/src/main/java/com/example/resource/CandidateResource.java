@@ -3,14 +3,17 @@ package com.example.resource;
 import com.example.base.BaseResponse;
 import com.example.domain.dto.request.CandidateJobPreferenceCreateRequest;
 import com.example.domain.dto.request.CandidateJobPreferenceUpdateRequest;
+import com.example.domain.dto.request.RecruiterRequestCreateRequest;
 import com.example.domain.dto.response.CandidateJobPreferenceResponse;
 import com.example.domain.dto.response.CandidateOnboardingStatusResponse;
 import com.example.domain.dto.response.RecommendedJobResponse;
+import com.example.domain.dto.response.RecruiterRequestResponse;
 import com.example.pagination.PageRequest;
 import com.example.pagination.PageResponse;
 import com.example.security.SecurityContext;
 import com.example.service.CandidateJobPreferenceService;
 import com.example.service.JobRecommendationService;
+import com.example.service.RecruiterRequestService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -44,6 +47,9 @@ public class CandidateResource {
 
     @Inject
     JobRecommendationService jobRecommendationService;
+
+    @Inject
+    RecruiterRequestService recruiterRequestService;
 
     @GET
     @Path("/profile")
@@ -115,6 +121,34 @@ public class CandidateResource {
 
         PageResponse<RecommendedJobResponse> response = jobRecommendationService.getRecommendedJobs(pageRequest);
         return Response.ok(BaseResponse.success(response, 200, "/api/v1/candidate/jobs/recommended"))
+                .build();
+    }
+
+    @POST
+    @Path("/recruiter-requests")
+    @RolesAllowed("ROLE_CANDIDATE")
+    public Response createRecruiterRequest(@Valid RecruiterRequestCreateRequest request) {
+        RecruiterRequestResponse response = recruiterRequestService.create(request, securityContext.getCurrentUserId());
+        return Response.status(Response.Status.CREATED)
+                .entity(BaseResponse.success(response, 201, "/api/v1/candidate/recruiter-requests"))
+                .build();
+    }
+
+    @GET
+    @Path("/recruiter-requests/me")
+    @RolesAllowed("ROLE_CANDIDATE")
+    public Response getMyRecruiterRequest() {
+        RecruiterRequestResponse response = recruiterRequestService.getMyLatest(securityContext.getCurrentUserId());
+        return Response.ok(BaseResponse.success(response, 200, "/api/v1/candidate/recruiter-requests/me"))
+                .build();
+    }
+
+    @GET
+    @Path("/recruiter-requests/status")
+    @RolesAllowed("ROLE_CANDIDATE")
+    public Response getMyRecruiterRequestStatus() {
+        RecruiterRequestResponse response = recruiterRequestService.getMyLatest(securityContext.getCurrentUserId());
+        return Response.ok(BaseResponse.success(response, 200, "/api/v1/candidate/recruiter-requests/status"))
                 .build();
     }
 }

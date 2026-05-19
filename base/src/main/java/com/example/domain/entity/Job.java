@@ -38,6 +38,10 @@ public class Job extends PanacheEntity {
     @JoinColumn(name = "company_id")
     public Company company;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recruiter_id")
+    public User recruiter;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JsonIgnoreProperties("jobs")
     @JoinTable(

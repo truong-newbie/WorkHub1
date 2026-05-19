@@ -47,6 +47,10 @@ public class CompanyRepository implements PanacheRepository<Company> {
         return count("name = ?1 AND deleted = false AND id != ?2", name, id) > 0;
     }
 
+    public boolean existsByOwnerId(Long ownerId) {
+        return count("owner.id = ?1 AND deleted = false", ownerId) > 0;
+    }
+
     /**
      * Dynamic query with filter and keyword
      */

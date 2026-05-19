@@ -68,7 +68,26 @@ public enum ErrorCode {
     CANDIDATE_JOB_PREFERENCE_REQUIRED(9003, "Candidate job preference is required"),
     CANDIDATE_JOB_PREFERENCE_INVALID_SALARY_RANGE(9004, "Expected salary max must be greater than or equal to salary min"),
     CANDIDATE_JOB_PREFERENCE_SKILL_NOT_FOUND(9005, "One or more skills were not found"),
-    CANDIDATE_JOB_PREFERENCE_ACCESS_DENIED(9006, "Only candidates can use this feature");
+    CANDIDATE_JOB_PREFERENCE_ACCESS_DENIED(9006, "Only candidates can use this feature"),
+
+    // Recruiter request specific
+    RECRUITER_REQUEST_NOT_FOUND(10001, "Recruiter request not found"),
+    RECRUITER_REQUEST_PENDING_EXISTS(10002, "A pending recruiter request already exists"),
+    RECRUITER_REQUEST_ALREADY_RECRUITER(10003, "User is already a recruiter"),
+    RECRUITER_REQUEST_COMPANY_REQUIRED(10004, "Company ID is required for join company request"),
+    RECRUITER_REQUEST_COMPANY_NOT_ALLOWED(10005, "Company ID is not allowed for independent recruiter request"),
+    RECRUITER_REQUEST_ALREADY_REVIEWED(10006, "Recruiter request has already been reviewed"),
+    COMPANY_NOT_APPROVED(10007, "Company is not approved, verified, and active"),
+    COMPANY_OWNER_COMPANY_NOT_FOUND(10008, "Current recruiter does not own a company"),
+
+    // Company ownership specific
+    COMPANY_RECRUITER_ALREADY_IN_COMPANY(11001, "Recruiter already belongs to a company"),
+    COMPANY_RECRUITER_ALREADY_OWNS_COMPANY(11002, "Recruiter already owns a company"),
+
+    // Job recruiter company specific
+    JOB_RECRUITER_REQUIRED(12001, "Only recruiters can create jobs"),
+    JOB_RECRUITER_COMPANY_REQUIRED(12002, "Recruiter must belong to a company to create jobs"),
+    JOB_COMPANY_NOT_APPROVED(12003, "Recruiter company must be approved, verified, and active to create jobs");
 
     public final int code;
     public final String message;

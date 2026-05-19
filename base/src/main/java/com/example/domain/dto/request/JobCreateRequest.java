@@ -35,7 +35,6 @@ public class JobCreateRequest {
     @NotNull(message = "End date khong duoc de trong")
     public Instant endDate;
 
-    @NotNull(message = "Company ID khong duoc de trong")
     public Long companyId;
 
     public List<Long> skillIds;

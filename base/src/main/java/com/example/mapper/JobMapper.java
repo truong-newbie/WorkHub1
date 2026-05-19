@@ -39,6 +39,8 @@ public class JobMapper {
                 .companyId(job.company != null ? job.company.id : null)
                 .companyName(job.company != null ? job.company.name : null)
                 .companyLogo(job.company != null ? job.company.logo : null)
+                .recruiterId(job.recruiter != null ? job.recruiter.id : null)
+                .recruiterName(job.recruiter != null ? job.recruiter.username : null)
                 .skills(skillResponses)
                 .createdAt(job.createdAt)
                 .updatedAt(job.updatedAt)

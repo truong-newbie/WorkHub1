@@ -21,6 +21,8 @@ public class JobResponse {
     public Long companyId;
     public String companyName;
     public String companyLogo;
+    public Long recruiterId;
+    public String recruiterName;
     public List<SkillResponse> skills;
     public Instant createdAt;
     public Instant updatedAt;
@@ -142,6 +144,22 @@ public class JobResponse {
         this.companyLogo = companyLogo;
     }
 
+    public Long getRecruiterId() {
+        return recruiterId;
+    }
+
+    public void setRecruiterId(Long recruiterId) {
+        this.recruiterId = recruiterId;
+    }
+
+    public String getRecruiterName() {
+        return recruiterName;
+    }
+
+    public void setRecruiterName(String recruiterName) {
+        this.recruiterName = recruiterName;
+    }
+
     public List<SkillResponse> getSkills() {
         return skills;
     }
@@ -256,6 +274,16 @@ public class JobResponse {
 
         public Builder companyLogo(String companyLogo) {
             response.companyLogo = companyLogo;
+            return this;
+        }
+
+        public Builder recruiterId(Long recruiterId) {
+            response.recruiterId = recruiterId;
+            return this;
+        }
+
+        public Builder recruiterName(String recruiterName) {
+            response.recruiterName = recruiterName;
             return this;
         }
 

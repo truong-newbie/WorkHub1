@@ -1,5 +1,6 @@
 package com.example.domain.entity;
 
+import com.example.constant.CompanyStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.*;
@@ -45,6 +46,20 @@ public class Company extends PanacheEntity {
     @Column
     public String logo;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    public User owner;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(50) default 'PENDING'")
+    public CompanyStatus status = CompanyStatus.PENDING;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    public Boolean verified = false;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    public Boolean active = false;
+
     /**
      * Soft delete flag
      * false = active, true = deleted
@@ -87,6 +102,15 @@ public class Company extends PanacheEntity {
         this.updatedAt = LocalDateTime.now();
         if (this.deleted == false) {
             this.deleted = false;
+        }
+        if (this.status == null) {
+            this.status = CompanyStatus.PENDING;
+        }
+        if (this.verified == null) {
+            this.verified = false;
+        }
+        if (this.active == null) {
+            this.active = false;
         }
     }
 

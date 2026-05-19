@@ -38,7 +38,7 @@ public class JwtService {
         Instant now = Instant.now();
         Instant expiry = now.plus(ACCESS_TOKEN_EXPIRY);
 
-        String token = Jwt.issuer(issuer)
+        var builder = Jwt.issuer(issuer)
                 .subject(user.id.toString())
                 .upn(user.email)
                 .claim("userId", user.id)
@@ -47,8 +47,13 @@ public class JwtService {
                 .claim("role", user.role.name)
                 .groups(groups)
                 .issuedAt(now)
-                .expiresAt(expiry)
-                .sign();
+                .expiresAt(expiry);
+
+        if (user.company != null) {
+            builder.claim("companyId", user.company.id);
+        }
+
+        String token = builder.sign();
 
         log.info("Generated access token for user: " + user.email);
         return token;

@@ -6,7 +6,9 @@ import com.example.domain.dto.request.CompanyUpdateRequest;
 import com.example.domain.dto.response.CompanyResponse;
 import com.example.pagination.PageRequest;
 import com.example.pagination.PageResponse;
+import com.example.security.SecurityContext;
 import com.example.service.CompanyService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -24,14 +26,18 @@ public class CompanyResource {
     @Inject
     CompanyService companyService;
 
+    @Inject
+    SecurityContext securityContext;
+
     /**
      * Create new company
      * POST /api/v1/companies
      */
     @POST
+    @RolesAllowed("ROLE_RECRUITER")
     public Response create(@Valid CompanyCreateRequest request) {
         log.info("Create company request");
-        CompanyResponse company = companyService.create(request);
+        CompanyResponse company = companyService.create(request, securityContext.getCurrentUserId());
         return Response.status(Response.Status.CREATED)
                 .entity(BaseResponse.success(company, 201, "/api/v1/companies"))
                 .build();
@@ -56,10 +62,31 @@ public class CompanyResource {
      */
     @PUT
     @Path("/{id}")
+    @RolesAllowed("ROLE_RECRUITER")
     public Response update(@PathParam("id") Long id, @Valid CompanyUpdateRequest request) {
         log.info("Update company: " + id);
-        CompanyResponse company = companyService.update(id, request);
+        CompanyResponse company = companyService.update(id, request, securityContext.getCurrentUserId());
         return Response.ok(BaseResponse.success(company, 200, "/api/v1/companies/" + id))
+                .build();
+    }
+
+    @PUT
+    @Path("/{id}/approve")
+    @RolesAllowed("ROLE_ADMIN")
+    public Response approve(@PathParam("id") Long id) {
+        log.info("Approve company: " + id);
+        CompanyResponse company = companyService.approve(id, securityContext.getCurrentUserId());
+        return Response.ok(BaseResponse.success(company, 200, "/api/v1/companies/" + id + "/approve"))
+                .build();
+    }
+
+    @PUT
+    @Path("/{id}/reject")
+    @RolesAllowed("ROLE_ADMIN")
+    public Response reject(@PathParam("id") Long id) {
+        log.info("Reject company: " + id);
+        CompanyResponse company = companyService.reject(id, securityContext.getCurrentUserId());
+        return Response.ok(BaseResponse.success(company, 200, "/api/v1/companies/" + id + "/reject"))
                 .build();
     }
 
@@ -69,6 +96,7 @@ public class CompanyResource {
      */
     @DELETE
     @Path("/{id}")
+    @RolesAllowed("ROLE_ADMIN")
     public Response delete(@PathParam("id") Long id) {
         log.info("Delete company: " + id);
         companyService.delete(id);

@@ -37,17 +37,10 @@ public class JobResource {
     SecurityContext securityContext;
 
     @POST
-    @RolesAllowed({"ROLE_ADMIN", "ROLE_RECRUITER"})
+    @RolesAllowed("ROLE_RECRUITER")
     public Response create(@Valid JobCreateRequest request) {
         log.info("Create job request");
         Long currentUserId = securityContext.getCurrentUserId();
-        String currentRole = securityContext.getCurrentUserRole();
-        Long currentCompanyId = securityContext.getCurrentCompanyId();
-
-        // RECRUITER can only create job for their own company
-        if ("ROLE_RECRUITER".equals(currentRole) && currentCompanyId != null && !currentCompanyId.equals(request.companyId)) {
-            throw new com.example.exception.AppException(403, "You can only create jobs for your company");
-        }
 
         JobResponse job = jobService.create(request, currentUserId);
         return Response.status(Response.Status.CREATED)

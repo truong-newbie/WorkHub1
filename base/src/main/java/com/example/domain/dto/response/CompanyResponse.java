@@ -1,5 +1,7 @@
 package com.example.domain.dto.response;
 
+import com.example.constant.CompanyStatus;
+
 import java.time.LocalDateTime;
 
 /**
@@ -12,6 +14,11 @@ public class CompanyResponse {
     public String description;
     public String address;
     public String logo;
+    public Long ownerId;
+    public String ownerName;
+    public CompanyStatus status;
+    public Boolean verified;
+    public Boolean active;
     public boolean deleted;
     public LocalDateTime createdAt;
     public LocalDateTime updatedAt;
@@ -21,13 +28,19 @@ public class CompanyResponse {
     public CompanyResponse() {}
 
     public CompanyResponse(Long id, String name, String description, String address,
-                          String logo, boolean deleted, LocalDateTime createdAt,
+                          String logo, Long ownerId, String ownerName, CompanyStatus status,
+                          Boolean verified, Boolean active, boolean deleted, LocalDateTime createdAt,
                           LocalDateTime updatedAt, Long createdBy, Long updatedBy) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.address = address;
         this.logo = logo;
+        this.ownerId = ownerId;
+        this.ownerName = ownerName;
+        this.status = status;
+        this.verified = verified;
+        this.active = active;
         this.deleted = deleted;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;

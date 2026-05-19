@@ -1,11 +1,15 @@
 package com.example.service;
 
+import com.example.constant.CompanyStatus;
 import com.example.constant.ErrorCode;
+import com.example.constant.RoleConstant;
 import com.example.domain.dto.request.CompanyCreateRequest;
 import com.example.domain.dto.request.CompanyUpdateRequest;
 import com.example.domain.dto.response.CompanyResponse;
 import com.example.domain.entity.Company;
+import com.example.domain.entity.User;
 import com.example.exception.AppException;
+import com.example.exception.ForbiddenException;
 import com.example.filter.CompanySpecification;
 import com.example.filter.FilterExpression;
 import com.example.filter.FilterParser;
@@ -15,6 +19,7 @@ import com.example.pagination.PageRequest;
 import com.example.pagination.PageResponse;
 import com.example.pagination.PagingMeta;
 import com.example.repository.CompanyRepository;
+import com.example.repository.UserRepository;
 import io.quarkus.panache.common.Parameters;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -33,6 +38,9 @@ public class CompanyService {
     CompanyRepository companyRepository;
 
     @Inject
+    UserRepository userRepository;
+
+    @Inject
     CompanyMapper companyMapper;
 
     @Inject
@@ -42,8 +50,19 @@ public class CompanyService {
      * Create new company
      */
     @Transactional
-    public CompanyResponse create(CompanyCreateRequest request) {
+    public CompanyResponse create(CompanyCreateRequest request, Long currentUserId) {
         log.info("Creating company: " + request.name);
+
+        User recruiter = getCurrentUser(currentUserId);
+        requireRecruiter(recruiter);
+        if (recruiter.company != null) {
+            throw new AppException(ErrorCode.COMPANY_RECRUITER_ALREADY_IN_COMPANY.code,
+                    ErrorCode.COMPANY_RECRUITER_ALREADY_IN_COMPANY.message);
+        }
+        if (companyRepository.existsByOwnerId(recruiter.id)) {
+            throw new AppException(ErrorCode.COMPANY_RECRUITER_ALREADY_OWNS_COMPANY.code,
+                    ErrorCode.COMPANY_RECRUITER_ALREADY_OWNS_COMPANY.message);
+        }
 
         // Check duplicate name
         if (companyRepository.existsByName(request.name)) {
@@ -52,7 +71,15 @@ public class CompanyService {
         }
 
         Company company = companyMapper.toEntity(request);
+        company.owner = recruiter;
+        company.status = CompanyStatus.PENDING;
+        company.verified = false;
+        company.active = false;
+        company.createdBy = recruiter.id;
+        company.updatedBy = recruiter.id;
         companyRepository.persist(company);
+        recruiter.company = company;
+        userRepository.persist(recruiter);
 
         log.info("Company created with ID: " + company.id);
         return companyMapper.toDto(company);
@@ -72,12 +99,16 @@ public class CompanyService {
      * Update company
      */
     @Transactional
-    public CompanyResponse update(Long id, CompanyUpdateRequest request) {
+    public CompanyResponse update(Long id, CompanyUpdateRequest request, Long currentUserId) {
         log.info("Updating company: " + id);
 
         Company company = companyRepository.findActiveById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.COMPANY_NOT_FOUND.code,
                         ErrorCode.COMPANY_NOT_FOUND.message));
+        User currentUser = getCurrentUser(currentUserId);
+        if (company.owner == null || !company.owner.id.equals(currentUser.id)) {
+            throw new ForbiddenException(ErrorCode.FORBIDDEN.code, ErrorCode.FORBIDDEN.message);
+        }
 
         // Check duplicate name (exclude current company)
         if (request.name != null && !request.name.equals(company.name)) {
@@ -88,9 +119,44 @@ public class CompanyService {
         }
 
         companyMapper.updateEntity(company, request);
+        company.updatedBy = currentUser.id;
         companyRepository.persist(company);
 
         log.info("Company updated: " + id);
+        return companyMapper.toDto(company);
+    }
+
+    @Transactional
+    public CompanyResponse approve(Long id, Long currentUserId) {
+        User admin = getCurrentUser(currentUserId);
+        requireAdmin(admin);
+
+        Company company = companyRepository.findActiveById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.COMPANY_NOT_FOUND.code,
+                        ErrorCode.COMPANY_NOT_FOUND.message));
+
+        company.status = CompanyStatus.APPROVED;
+        company.verified = true;
+        company.active = true;
+        company.updatedBy = admin.id;
+        companyRepository.persist(company);
+        return companyMapper.toDto(company);
+    }
+
+    @Transactional
+    public CompanyResponse reject(Long id, Long currentUserId) {
+        User admin = getCurrentUser(currentUserId);
+        requireAdmin(admin);
+
+        Company company = companyRepository.findActiveById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.COMPANY_NOT_FOUND.code,
+                        ErrorCode.COMPANY_NOT_FOUND.message));
+
+        company.status = CompanyStatus.REJECTED;
+        company.verified = false;
+        company.active = false;
+        company.updatedBy = admin.id;
+        companyRepository.persist(company);
         return companyMapper.toDto(company);
     }
 
@@ -150,5 +216,25 @@ public class CompanyService {
         List<CompanyResponse> items = companyMapper.toDtoList(companies);
 
         return PageResponse.of(meta, items);
+    }
+
+    private User getCurrentUser(Long currentUserId) {
+        if (currentUserId == null) {
+            throw new AppException(ErrorCode.UNAUTHORIZED.code, ErrorCode.UNAUTHORIZED.message);
+        }
+        return userRepository.findActiveById(currentUserId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND.code, ErrorCode.USER_NOT_FOUND.message));
+    }
+
+    private void requireRecruiter(User user) {
+        if (user.role == null || !RoleConstant.ROLE_RECRUITER.name().equals(user.role.name)) {
+            throw new ForbiddenException(ErrorCode.FORBIDDEN.code, ErrorCode.FORBIDDEN.message);
+        }
+    }
+
+    private void requireAdmin(User user) {
+        if (user.role == null || !RoleConstant.ROLE_ADMIN.name().equals(user.role.name)) {
+            throw new ForbiddenException(ErrorCode.FORBIDDEN.code, ErrorCode.FORBIDDEN.message);
+        }
     }
 }

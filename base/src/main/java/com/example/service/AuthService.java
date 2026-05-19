@@ -65,10 +65,7 @@ public class AuthService {
         }
 
         // Find default role (CANDIDATE)
-//        var role = roleRepository.findByName(RoleConstant.ROLE_CANDIDATE.name())
-//                .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND.code, ErrorCode.ROLE_NOT_FOUND.message));
-
-        var role = roleRepository.findByName(RoleConstant.ROLE_ADMIN.name())
+        var role = roleRepository.findByName(RoleConstant.ROLE_CANDIDATE.name())
                 .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND.code, ErrorCode.ROLE_NOT_FOUND.message));
 
         // Create user
